@@ -25,49 +25,43 @@ import com.fatma.Formations2.service.FormationService;
 @CrossOrigin("*") 
 public class FormationRestController {
 	
-	@Autowired
-	FormationService formationService;
 	
-	@GetMapping
-	public List<Formation> getAllFormations() {
-		return formationService.getAllFormations();
-	}
+	  @Autowired FormationService formationService;
+	  
+	  @RequestMapping(path ="/all", method = RequestMethod.GET) public
+	  List<Formation> getAllFormations() { return
+	  formationService.getAllFormations(); }
+	  
+	  @RequestMapping(value = "/getbyid/{id}", method = RequestMethod.GET) public
+	  Formation getProduitById(@PathVariable("id") Long id) { return
+	  formationService.getFormation(id); }
+	  
+	  @GetMapping("/thm/{idTheme}") public ResponseEntity<List<Formation>>
+	  getFormationsByThemeId(@PathVariable("idTheme") Long idTheme) {
+	  List<Formation> formations =
+	  formationService.getFormationsByThemeId(idTheme); return formations.isEmpty()
+	  ? ResponseEntity.notFound().build() : ResponseEntity.ok(formations); }
+	  
+	  @RequestMapping(path ="/addfor", method = RequestMethod.POST) public
+	  Formation createProduit(@RequestBody Formation formation) { return
+	  formationService.saveFormation(formation); }
+	  
+	  @RequestMapping(path ="/updatefor", method = RequestMethod.PUT) public
+	  Formation updateProduit(@RequestBody Formation formation) { return
+	  formationService.updateFormation(formation); }
+	  
+	  @RequestMapping(value ="/delfor/{id}", method = RequestMethod.DELETE) public
+	  void deleteProduit(@PathVariable Long id) {
+	  formationService.supprimerFormationById(id); }
+	  
+	  @RequestMapping(value="/formthem/{idTheme}",method = RequestMethod.GET)
+	  public List<Formation> getFormationByIdTheme(@PathVariable Long idTheme) {
+	  return formationService.findByThemeIdTheme(idTheme); }
+	  
+	  @RequestMapping(value="/formsByName/{nom}",method = RequestMethod.GET) public
+	  List<Formation> findByNomFormationContains(@PathVariable("nom") String nom) {
+	  return formationService.findByNomFormationContains(nom); }
+	 
 	
-	@GetMapping("/{id}")
-    public Formation getProduitById(@PathVariable("id") Long id) {
-        return formationService.getFormation(id);
-    }
-	
-	@GetMapping("/thm/{idTheme}")
-	public ResponseEntity<List<Formation>> getFormationsByThemeId(@PathVariable("idTheme") Long idTheme) {
-	    List<Formation> formations = formationService.getFormationsByThemeId(idTheme);
-	    return formations.isEmpty() ? ResponseEntity.notFound().build() : ResponseEntity.ok(formations);
-	}
-	
-	@PostMapping
-	public Formation createProduit(@RequestBody Formation formation) {
-	    return formationService.saveFormation(formation);
-	}
-		
-	@PutMapping
-	public Formation updateProduit(@RequestBody Formation formation) {
-	    return formationService.updateFormation(formation);
-	}
-	
-	@DeleteMapping("/{id}")
-	public void deleteProduit(@PathVariable Long id) {
-	    formationService.supprimerFormationById(id);
-	}
-	
-	@RequestMapping(value="/formthem/{idTheme}",method = RequestMethod.GET)
-	public List<Formation> getFormationByIdTheme(@PathVariable Long idTheme) {
-	    return formationService.findByThemeIdTheme(idTheme);
-	}
-
-	@RequestMapping(value="/formsByName/{nom}",method = RequestMethod.GET) 
-	public List<Formation> findByNomFormationContains(@PathVariable("nom") String nom) { 
-	return formationService.findByNomFormationContains(nom);
-	}
-
 
 }

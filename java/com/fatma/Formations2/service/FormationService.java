@@ -21,7 +21,7 @@ public interface FormationService {
 	List<Formation> findByOrderByNomFormationAsc();
 	List<Formation> trierFormationsNomsPrix();
 	List<Formation> getFormationsByThemeId(Long idTheme);
-
+    
 	
 
 

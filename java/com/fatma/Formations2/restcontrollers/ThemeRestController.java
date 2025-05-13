@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fatma.Formations2.entities.Theme;
+import com.fatma.Formations2.entities.ThemeWrapper;
 import com.fatma.Formations2.repos.ThemeRepository;
 
 @RestController
@@ -27,10 +28,10 @@ public class ThemeRestController {
 
     // Get all themes
     @GetMapping
-    public List<Theme> getAllThemes() {
-        return themeRepository.findAll();
+    public ThemeWrapper getAllThemes() {
+        List<Theme> themes = themeRepository.findAll();
+        return new ThemeWrapper(themes);
     }
-
     // Get a theme by ID
     @GetMapping("/{id}")
     public ResponseEntity<Theme> getThemeById(@PathVariable("id") Long id) {
