@@ -48,7 +48,7 @@ public class ThemeRestController {
     }
 
     // Update an existing theme
-    @PutMapping
+    @PutMapping("/{id}")
     public ResponseEntity<Theme> updateTheme(@RequestBody Theme theme) {
         if (theme.getIdTheme() == null || !themeRepository.existsById(theme.getIdTheme())) {
             return ResponseEntity.notFound().build();

@@ -40,57 +40,50 @@ import jakarta.servlet.http.HttpServletRequest;
 @EnableWebSecurity
 public class SecurityConfig {
 	
-	
-	@Autowired
-	private AuthenticationConfiguration authenticationConfiguration;
-
-	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-	    return config.getAuthenticationManager();
-	}
-
-	@Bean
-	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-	    JWTAuthenticationFilter jwtAuthenticationFilter = new JWTAuthenticationFilter(authenticationManager(authenticationConfiguration));
-	    jwtAuthenticationFilter.setFilterProcessesUrl("/login"); // <-- your login endpoint
-
-	    http.sessionManagement(session ->
-	                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-	        .csrf(csrf -> csrf.disable())
-	        .cors(cors -> cors.configurationSource(request -> {
-	            CorsConfiguration config = new CorsConfiguration();
-	            config.setAllowedOrigins(List.of("*"));
-	            config.setAllowedMethods(List.of("*"));
-	            config.setAllowedHeaders(List.of("*"));
-	            config.setExposedHeaders(List.of("Authorization"));
-	            return config;
-	        }))
-	        .authorizeHttpRequests(auth -> auth
-	            .requestMatchers("/login").permitAll() // <-- Allow access to login endpoint
-	            .requestMatchers("/api/all/**").hasAnyAuthority("ADMIN", "USER")
-	            .requestMatchers(HttpMethod.GET, "/api/getbyid/**").hasAnyAuthority("ADMIN", "USER")
-	            .requestMatchers(HttpMethod.POST, "/api/addfor/**").hasAuthority("ADMIN")
-	            .requestMatchers(HttpMethod.PUT, "/api/updatefor/**").hasAuthority("ADMIN")
-	            .requestMatchers(HttpMethod.DELETE, "/api/delfor/**").hasAuthority("ADMIN")
-	            .requestMatchers(HttpMethod.GET, "/api/thm/**").hasAnyAuthority("ADMIN","USER")
-	            .requestMatchers(HttpMethod.GET, "/Formations/api/formthem/**").hasAnyAuthority("USER", "ADMIN")
-	            .anyRequest().authenticated()
-	        )
-	        
-	        .addFilter(jwtAuthenticationFilter) // <-- Add login filter
-	        
-	        .addFilterBefore(new JWTAuthorizationFilter(), UsernamePasswordAuthenticationFilter.class); // <-- Add token checker
-
-	    return http.build();
-	}
 
 	   
-	  
+	@Bean
+	public SecurityFilterChain filterChain (HttpSecurity http) throws Exception
+	{
+		http.sessionManagement( session -> 
+		session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+		.csrf( csrf -> csrf.disable()) 
+		
+		.cors(cors -> cors.configurationSource(new CorsConfigurationSource() {
+            @Override
+            public CorsConfiguration getCorsConfiguration(HttpServletRequest request) {
+                CorsConfiguration cors = new CorsConfiguration();
+                cors.setAllowedOrigins(Collections.singletonList("http://localhost:4200"));
+                cors.setAllowedMethods(Collections.singletonList("*"));
+                cors.setAllowedHeaders(Collections.singletonList("*"));
+                cors.setExposedHeaders(Collections.singletonList("Authorization"));
+                
+                return cors;
+            }
+        }))
+	
+	
+		 .authorizeHttpRequests(auth -> auth
+		            .requestMatchers("/login").permitAll() // <-- Allow access to login endpoint
+		            .requestMatchers("/api/all/**").hasAnyAuthority("ADMIN", "USER")
+		            .requestMatchers(HttpMethod.GET, "/api/getbyid/**").hasAnyAuthority("ADMIN", "USER")
+		            .requestMatchers(HttpMethod.POST, "/api/addfor/**").hasAuthority("ADMIN")
+		            .requestMatchers(HttpMethod.PUT, "/api/updatefor/**").hasAuthority("ADMIN")
+		            .requestMatchers(HttpMethod.DELETE, "/api/delfor/**").hasAuthority("ADMIN")
+		            .requestMatchers(HttpMethod.GET, "/api/thm/**").hasAnyAuthority("ADMIN","USER")
+		            .requestMatchers(HttpMethod.GET, "/Formations/api/formthem/**").hasAnyAuthority("USER", "ADMIN")
+		            .anyRequest().authenticated()
+		        )
+	 .addFilterBefore(new JWTAuthorizationFilter(),
+			 UsernamePasswordAuthenticationFilter.class);
+	return http.build();
+	}
+	}
 	
 	
 	
   
 
 
-}
+
 
