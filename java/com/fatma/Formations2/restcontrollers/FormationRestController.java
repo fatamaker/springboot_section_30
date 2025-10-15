@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -61,6 +62,13 @@ public class FormationRestController {
 	  @RequestMapping(value="/formsByName/{nom}",method = RequestMethod.GET) public
 	  List<Formation> findByNomFormationContains(@PathVariable("nom") String nom) {
 	  return formationService.findByNomFormationContains(nom); }
+	  
+	  @GetMapping("/auth")
+	  Authentication getAuth(Authentication auth)
+	  {
+	  return auth;
+	  }
+
 	 
 	
 

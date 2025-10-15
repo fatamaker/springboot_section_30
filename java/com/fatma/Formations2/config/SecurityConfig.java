@@ -40,7 +40,8 @@ import jakarta.servlet.http.HttpServletRequest;
 @EnableWebSecurity
 public class SecurityConfig {
 	
-
+	@Autowired
+	KeycloakRoleConverter keycloakRoleConverter;
 	   
 	@Bean
 	public SecurityFilterChain filterChain (HttpSecurity http) throws Exception
@@ -65,7 +66,7 @@ public class SecurityConfig {
 	
 		 .authorizeHttpRequests(auth -> auth
 		            .requestMatchers("/login").permitAll() // <-- Allow access to login endpoint
-		            .requestMatchers("/api/all/**").hasAnyAuthority("ADMIN", "USER")
+		            .requestMatchers("/api/all/**").hasAnyAuthority("ADMIN","USER")
 		            .requestMatchers(HttpMethod.GET, "/api/getbyid/**").hasAnyAuthority("ADMIN", "USER")
 		            .requestMatchers(HttpMethod.POST, "/api/addfor/**").hasAuthority("ADMIN")
 		            .requestMatchers(HttpMethod.PUT, "/api/updatefor/**").hasAuthority("ADMIN")
@@ -73,9 +74,9 @@ public class SecurityConfig {
 		            .requestMatchers(HttpMethod.GET, "/api/thm/**").hasAnyAuthority("ADMIN","USER")
 		            .requestMatchers(HttpMethod.GET, "/Formations/api/formthem/**").hasAnyAuthority("USER", "ADMIN")
 		            .anyRequest().authenticated()
-		        )
-	 .addFilterBefore(new JWTAuthorizationFilter(),
-			 UsernamePasswordAuthenticationFilter.class);
+		        ) .oauth2ResourceServer(ors->ors.jwt(jwt->
+		        jwt.jwtAuthenticationConverter(keycloakRoleConverter)));
+
 	return http.build();
 	}
 	}
